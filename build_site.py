@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Render docs/index.html from site.json and memories.toml.
 
-The page is a Leaflet map of Kauai with one pin per place, a memory panel
-that shows the story for the selected pin, and a sortable list of every place.
+docs/index.html has a Leaflet map of Kauai with one marker per place. A
+memory panel shows the story for the selected marker. A sortable list shows
+every place.
 
     python3 build_site.py                     # memories.toml -> docs/index.html
     python3 build_site.py --memories F --out F
@@ -28,10 +29,10 @@ HOME_TZ = ZoneInfo(SITE["timezones"][0]["id"])
 NOW = datetime.now(timezone.utc)
 CATEGORIES = {c["id"]: c for c in SITE["categories"]}
 PHOTOS_JSON = BASE / "photos.json"
-# Set by main(): True while rendering the public page, which leaves out photo GPS.
+# Set by main(): True while rendering the public page, which omits photo locations.
 PUBLIC = True
 
-# Kauai with a margin. A pin outside this box is a typo in lat or lng.
+# Kauai with a margin. A marker outside this box is a typo in lat or lng.
 LAT_RANGE = (21.80, 22.30)
 LNG_RANGE = (-159.85, -159.25)
 REQUIRED = ("name", "town", "category", "status", "lat", "lng")
@@ -63,7 +64,7 @@ def table(headers, rows, lead_cols=1, caption=None, sortable=True, row_attrs=Non
     text columns such as towns or years) are left-aligned. Every other column
     is numeric and right-aligned, header cells included, so place values line
     up. Headers sort on click unless `sortable=False`. Pass cells as HTML
-    strings; put a `data-sort` attribute on a cell when its visible text is not
+    strings. Put a `data-sort` attribute on a cell when its visible text is not
     what should sort (a date, a rank). `row_attrs` holds one attribute string
     per row, for example `data-id="x"`."""
 
@@ -477,7 +478,7 @@ def head(places):
     css = page_css()
     gc = SITE.get("goatcounter") if PUBLIC else None
     tag = f'<script data-goatcounter="https://{esc(gc)}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n' if gc else ""
-    # Favicon: Kauai's outline in purple, the island's official color. The PNG serves iPhone home screens.
+    # Favicon: Kauai's outline in purple, the island's official color. The apple-touch-icon.png image is for iPhone home screens.
     icon = (f'<link rel="icon" type="image/svg+xml" href="{esc(SITE["favicon"])}">\n'
             '<link rel="apple-touch-icon" href="apple-touch-icon.png">\n') if SITE.get("favicon") else ""
     return f"""<!doctype html>
@@ -618,7 +619,7 @@ def memory_card(p):
     if p["status"] == "open" and cat["maps"] != "none":
         query = f'{p["name"]}, {p["town"]}, Kauai' if cat["maps"] == "name" else f'{p["lat"]},{p["lng"]}'
         notes.append(f'<p class="small">{link("https://www.google.com/maps/search/?api=1&query=" + quote_plus(query), "Open in Google Maps")}</p>')
-    # "Eleele Shopping Center" already names its town; "Keokeo Road" needs "Eleele, " in front.
+    # "Eleele Shopping Center" already names its town. "Keokeo Road" needs "Eleele, " in front.
     spot = p.get("spot", "")
     where = spot if spot.startswith(p["town"]) else f'{p["town"]}, {spot}' if spot else p["town"]
     return (f'<article class="memory" id="m-{esc(p["id"])}" data-id="{esc(p["id"])}" hidden>'
@@ -664,7 +665,10 @@ def place_list(places):
 
 
 def loose_photos(loose):
-    """Photos with no place yet (most have no GPS), by album, each labeled with its photo ID."""
+    """List photos with no place yet, by album, each labeled with its photo ID.
+
+    Most of these photos have no GPS location.
+    """
     if not loose:
         return ""
     albums = SITE.get("albums", {})
@@ -698,8 +702,12 @@ def scripts(places, viewer):
 
 
 def main():
-    """Write the public page (docs/index.html, no photo GPS) and the private page
-    (docs/private.html, every detail; git ignores it, so it never leaves this Mac)."""
+    """Write the public page and the private page.
+
+    The public page, docs/index.html, omits photo locations. The private page,
+    docs/private.html, has every detail. Git ignores it, so it never leaves
+    this Mac.
+    """
     global PUBLIC
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--memories", type=Path, default=BASE / SITE["memories"])
@@ -715,7 +723,7 @@ def main():
         print(f"wrote {out} ({len(page)} bytes, {len(places)} places, {len(viewer) - len(loose)} photos on pins, {len(loose)} with no place)")
     if SITE.get("noindex"):
         (args.out.parent / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
-    # Photo copies the public page does not show (hidden or duplicate photos) stay on disk but out of the repo.
+    # The public page does not show hidden and duplicate photos, so their copies stay on disk, outside the repo.
     root = args.out.parent
     shown = set(re.findall(r'photos/(?:thumb|full)/[^"\\]+?\.jpg', args.out.read_text()))
     unused = sorted(str(f.relative_to(root)) for f in (root / "photos").rglob("*.jpg") if str(f.relative_to(root)) not in shown)
