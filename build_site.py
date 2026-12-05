@@ -258,8 +258,8 @@ p{margin:0 0 var(--s3)}.sub{color:var(--muted);max-width:760px}.small{font-size:
 .vcap{margin:var(--s2) 0 0}
 @media (prefers-reduced-motion:reduce){.face{transition:none}}
 .leaflet-container{font:inherit}.mapview{box-shadow:0 1px 4px rgba(0,0,0,.3)}.mapview button{padding:0 12px}.leaflet-tooltip{font-size:var(--fs-sm)}
-.tablewrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
-table{border-collapse:collapse;width:100%;font-size:var(--fs-md)}caption{text-align:left;padding:var(--s3) var(--s4) 0;font-weight:600}
+.tablewrap{width:fit-content;max-width:100%;overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:auto;font-size:var(--fs-md)}caption{text-align:left;padding:var(--s3) var(--s4) 0;font-weight:600}
 th,td{padding:var(--s2) var(--s3);border-top:1px solid var(--line);text-align:left;white-space:nowrap}
 thead th{border-top:0;background:var(--surface2);font-weight:600;color:var(--muted)}
 th.num,td.num{text-align:right}td.lead{font-weight:600}
