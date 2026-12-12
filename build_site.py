@@ -65,7 +65,7 @@ def table(headers, rows, lead_cols=1, caption=None, sortable=True, row_attrs=Non
     is numeric and right-aligned, header cells included, so place values line
     up. Headers sort on click unless `sortable=False`. Pass cells as HTML
     strings. Put a `data-sort` attribute on a cell when its visible text is not
-    what should sort (a date, a rank). `row_attrs` holds one attribute string
+    what should sort (a date, a rank). `row_attrs` has one attribute string
     per row, for example `data-id="x"`."""
 
     def cls(i):
@@ -82,7 +82,7 @@ def table(headers, rows, lead_cols=1, caption=None, sortable=True, row_attrs=Non
 
 
 def twisty(title, inner, count=None, open_=True, id_=None):
-    """A section the reader can collapse. All twisties reopen on refresh."""
+    """Return a section the reader can collapse. A page refresh opens each one again."""
     badge = f' <span class="count" data-count>{esc(count)}</span>' if count is not None else ""
     ident = f' id="{esc(id_)}"' if id_ else ""
     return f'<details class="group"{ident}{" open" if open_ else ""}><summary><h2>{esc(title)}{badge}</h2></summary>{inner}</details>'
@@ -276,7 +276,7 @@ footer{margin-top:var(--s6);padding-top:var(--s4);border-top:1px solid var(--lin
 THEME_JS = r"""
 (function(){
 const root=document.documentElement,KEY='SITE_KEY';
-// Theme: the viewer's choice wins; otherwise follow the device. Dark Reader is locked out in <head>.
+// Theme: use the viewer's choice. If there is none, follow the device. A <head> meta tag disables Dark Reader.
 const savedTheme=(()=>{try{return localStorage.getItem(KEY+'-theme')}catch(e){return null}})();
 if(savedTheme==='dark'||savedTheme==='light')root.setAttribute('data-theme',savedTheme);
 function isDark(){const t=root.getAttribute('data-theme');return t==='dark'||(!t&&matchMedia('(prefers-color-scheme:dark)').matches)}
@@ -285,7 +285,7 @@ function paintTheme(){const dark=isDark();document.querySelectorAll('.th').forEa
 document.querySelectorAll('.th').forEach(b=>b.addEventListener('click',()=>{root.setAttribute('data-theme',b.dataset.theme);try{localStorage.setItem(KEY+'-theme',b.dataset.theme)}catch(e){}paintTheme();}));
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paintTheme);
 paintTheme();
-// Sortable tables: click a header to sort by that column; click again to reverse.
+// Sortable tables: a click on a header sorts by that column. A second click reverses the order.
 function cellKey(td){const raw=td.dataset.sort!==undefined?td.dataset.sort:td.textContent.trim();const n=parseFloat(raw.replace(/[,%#$]/g,''));return isNaN(n)||!/^[-+#$]?[\d.,]+%?$/.test(raw.replace(/\s/g,''))?raw.toLowerCase():n;}
 document.querySelectorAll('table.sortable').forEach(t=>{
   const ths=[...t.querySelectorAll('thead th')],body=t.tBodies[0];if(!body)return;
@@ -303,7 +303,7 @@ const places=JSON.parse(document.getElementById('places-data').textContent);
 const byId=Object.fromEntries(places.map(p=>[p.id,p]));
 const root=document.documentElement,panel=document.getElementById('panel'),empty=document.getElementById('memory-empty');
 const narrow=matchMedia('(max-width:899px)');
-// Map: Kauai fills the frame; panning stops a little past the coast.
+// Map: Kauai fills the frame. Panning stops a little past the coast.
 const island=L.latLngBounds([21.86,-159.80],[22.24,-159.28]);
 const map=L.map('map',{maxBounds:island.pad(0.6),minZoom:9,maxZoom:19,zoomSnap:0.5});
 map.fitBounds(island);
@@ -329,7 +329,7 @@ function syncTiles(){
   mode=m;layers[m].addTo(map);
   document.querySelectorAll('.view').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
 }
-// The Map/Satellite switch sits on the map, top right, so it stays next to what it changes on a phone.
+// The Map/Satellite switch is on the map, top right, so it stays next to the map on a phone.
 const ViewControl=L.Control.extend({options:{position:'topright'},onAdd(){
   const box=L.DomUtil.create('div','seg mapview');box.setAttribute('role','group');box.setAttribute('aria-label','Map view');
   box.innerHTML='<button type="button" class="view" data-view="map">Map</button><button type="button" class="view" data-view="satellite">Satellite</button>';
@@ -340,7 +340,7 @@ new ViewControl().addTo(map);
 syncTiles();
 new MutationObserver(syncTiles).observe(root,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',syncTiles);
-// Pins: color comes from CSS (.cat-*), so pins follow the theme. Closed places are hollow.
+// Each pin gets its color from CSS (.cat-*), so the pin color follows the theme. A closed place has a hollow pin.
 const R=9,RSEL=13,markers={};
 places.forEach(p=>{
   const m=L.circleMarker([p.lat,p.lng],{radius:R,className:'pin cat-'+p.category+(p.status==='closed'?' closed':''),bubblingMouseEvents:false});
@@ -348,7 +348,7 @@ places.forEach(p=>{
   m.on('click',()=>select(p.id,'pin'));
   markers[p.id]=m;
 });
-// Filters: status segment plus category toggles. Pins and table rows follow both.
+// Filters: the status segment and the category toggles. Both filter the map pins and the table rows.
 let show='all';const catOn=new Set(places.map(p=>p.category)),townOn=new Set(places.map(p=>p.town));
 function visible(p){return (show==='all'||p.status===show)&&catOn.has(p.category)&&townOn.has(p.town)}
 function shown(){return places.filter(visible)}
@@ -367,7 +367,7 @@ document.querySelectorAll('button[data-cat]').forEach(b=>b.addEventListener('cli
 document.querySelectorAll('button[data-town]').forEach(b=>b.addEventListener('click',()=>{const c=b.dataset.town;townOn.has(c)?townOn.delete(c):townOn.add(c);applyFilters();}));
 document.querySelectorAll('.bulk').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.bulk,set=k==='cat'?catOn:townOn;set.clear();
   if(b.dataset.on==='1')document.querySelectorAll(`button[data-${k}]`).forEach(x=>set.add(x.dataset[k]));applyFilters();}));
-// Selection: one memory card shows at a time; the URL hash names it so a link opens it.
+// Selection: one memory card shows at a time. The URL hash names it, so a link opens it.
 let current=null;
 function mark(id,on){const m=markers[id];m.setRadius(on?RSEL:R);const el=m.getElement();if(el)el.classList.toggle('sel',on);if(on)m.bringToFront();}
 function select(id,source){
@@ -401,7 +401,7 @@ window.addEventListener('hashchange',()=>select(decodeURIComponent(location.hash
 applyFilters();
 const start=decodeURIComponent(location.hash.slice(1));
 if(byId[start])select(start,'load');
-// Photo viewer: a thumbnail opens the dialog; the "i" button flips the photo over to its details.
+// Photo viewer: a thumbnail opens the dialog. The "i" button flips the photo to show its details.
 // The flip stays on while you page through, so you can read details photo after photo.
 const photos=JSON.parse(document.getElementById('photos-data').textContent);
 const dlg=document.getElementById('viewer'),vImg=document.getElementById('v-img'),vCap=document.getElementById('v-cap'),vMeta=document.getElementById('v-meta'),vMaps=document.getElementById('v-maps'),vFlip=document.getElementById('v-flip'),vInfo=document.getElementById('v-info');
@@ -494,14 +494,14 @@ def head(places):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 {icon}{tag}<style>{css}</style></head><body><main>
-<div class="top"><div><h1>{esc(SITE["title"])}</h1><p class="sub">{esc(SITE["intro"])}</p></div>{controls(places)}</div>
+<div class="top"><div><h1>{esc(SITE["title"])}</h1><p class="sub" data-ste="quote">{esc(SITE["intro"])}</p></div>{controls(places)}</div>
 """
 
 
 def footer(memories_path):
     zone = SITE["timezones"][0]["label"]
     edited = datetime.fromtimestamp(memories_path.stat().st_mtime, timezone.utc)
-    return (f'<footer>Built {esc(stamp(NOW))} {esc(zone)}. Memories last edited {esc(stamp(edited))} {esc(zone)}. Background imagery: Esri, Maxar, Earthstar Geographics.</footer></main>'
+    return (f'<footer>Built {esc(stamp(NOW))} {esc(zone)}. Memories last edited {esc(stamp(edited))} {esc(zone)}. Background imagery comes from Esri, Maxar, and Earthstar Geographics.</footer></main>'
             f'<script>{THEME_JS.replace("SITE_KEY", SITE["slug"])}</script>')
 
 
@@ -615,7 +615,7 @@ def memory_card(p):
                          f'<img src="{esc(ph["thumb"])}" alt="" loading="lazy"></button>' for ph in shots)
         notes.append(f'<p class="histlabel small">Photos ({len(shots)})</p><div class="thumbs">{thumbs}</div>')
     if p.get("approximate"):
-        notes.append('<p class="small">The pin marks the general area.</p>')
+        notes.append('<p class="small">The pin shows the general area.</p>')
     if p["status"] == "open" and cat["maps"] != "none":
         query = f'{p["name"]}, {p["town"]}, Kauai' if cat["maps"] == "name" else f'{p["lat"]},{p["lng"]}'
         notes.append(f'<p class="small">{link("https://www.google.com/maps/search/?api=1&query=" + quote_plus(query), "Open in Google Maps")}</p>')
@@ -624,7 +624,7 @@ def memory_card(p):
     where = spot if spot.startswith(p["town"]) else f'{p["town"]}, {spot}' if spot else p["town"]
     return (f'<article class="memory" id="m-{esc(p["id"])}" data-id="{esc(p["id"])}" hidden>'
             f'<h3>{esc(p["name"])}</h3><p class="where">{esc(where)}</p>{chips}{dl}'
-            f'{history}<div class="story">{story}</div>{"".join(notes)}</article>')
+            f'{history}<div class="story" data-ste="quote">{story}</div>{"".join(notes)}</article>')
 
 
 VIEWER = ('<dialog id="viewer" aria-label="Photo viewer"><div class="flip" id="v-flip">'
@@ -659,7 +659,7 @@ def place_list(places):
         rows.append([f'<a href="#{esc(p["id"])}" class="go" data-id="{esc(p["id"])}">{esc(p["name"])}</a>',
                      esc(p["town"]), esc(cat["label"]), esc(years_text(p)), esc(status_text(p))])
         attrs.append(f'data-id="{esc(p["id"])}"')
-    intro = '<p class="small">Sorted by name. Years come from the memory, or from the photos when the memory gives none. Select a column header to sort by it, or a name to open its memory on the map.</p>'
+    intro = '<p class="small">Years come from the memory, or from the photos when the memory gives none. Select a column header to sort by it, or a name to open its memory on the map.</p>'
     return twisty("All places", intro + table(["Place", "Town", "Category", "Years", "Status"], rows, row_attrs=attrs, text_cols=(1, 2, 3, 4)),
                   count=len(places), id_="places")
 
