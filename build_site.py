@@ -204,7 +204,7 @@ p{margin:0 0 var(--s3)}.sub{color:var(--muted);max-width:760px}.small{font-size:
 .ctlhead{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
 .bulk{border:0;background:transparent;color:var(--link);text-decoration:underline;text-underline-offset:2px;font-size:var(--fs-sm);padding:6px var(--s2);min-height:32px}
 .ctl>.seglabel,.ctlhead{min-height:32px;display:flex;align-items:center}
-.seglabel{font-size:var(--fs-caption);font-weight:500;color:var(--muted);padding-left:2px}
+.seglabel{font-size:var(--fs-caption);letter-spacing:.027em;font-weight:500;color:var(--muted);padding-left:2px}
 .seg{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
 .seg button{border:0;background:transparent;color:var(--muted);height:calc(var(--control-h) - 2px);padding:0 14px;font-size:var(--fs-md);min-width:44px}.seg button+button{border-left:1px solid var(--line)}
 .seg button.active{background:var(--accent);color:#fff;font-weight:600}.seg button.active::before{content:"\2713\00a0"}
