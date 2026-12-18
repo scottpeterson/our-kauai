@@ -71,7 +71,7 @@ def table(headers, rows, lead_cols=1, caption=None, sortable=True, row_attrs=Non
     def cls(i):
         return " class=lead" if i < lead_cols else (" class=txt" if i in text_cols else " class=num")
 
-    th = "".join(f'<th{cls(i)}{" role=button tabindex=0 aria-sort=none" if sortable else ""}>{h}</th>' for i, h in enumerate(headers))
+    th = "".join(f'<th{cls(i)}{" tabindex=0 aria-sort=none" if sortable else ""}>{h}</th>' for i, h in enumerate(headers))
     body = []
     for n, row in enumerate(rows):
         td = "".join(f"<td{cls(i)}>{c}</td>" for i, c in enumerate(row))
@@ -178,15 +178,15 @@ def load_places(path):
 # ---------------------------------------------------------------------------
 
 CSS = r"""
-:root{color-scheme:light;--bg:#f4f3ef;--veil:rgba(244,243,239,.88);--surface:#ffffff;--surface2:#ecebe5;--line:#d8d5cb;--ink:#1e2229;--muted:#545a64;--faint:#8c939d;--link:#1f4e79;--accent:ACCENT_LIGHT;--chip:#e9e7df;CAT_LIGHT
+:root{color-scheme:light;--bg:#f4f3ef;--veil:rgba(244,243,239,.88);--surface:#ffffff;--surface2:#ecebe5;--line:#d8d5cb;--ink:#1e2229;--muted:#545a64;--faint:#8c939d;--link:#1f4e79;--accent:ACCENT_LIGHT;--chip:#e9e7df;--ring:rgba(37,39,59,.1);--shadow:rgba(37,39,59,.06);CAT_LIGHT
 --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--pill:36px;--fs-sm:.875rem;--fs-md:1rem;--fs-base:1rem;
 /* Brand layer. Source: ~/.claude/skills/design/assets/brand.css (version 2026-11-08). */
 --font-sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
 --fs-caption:.75rem;--fs-small:.875rem;--fs-body:1rem;--fs-h3:1.25rem;--fs-h2:1.5rem;--fs-h1:2rem;--control-h:36px;--control-gap:8px}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#15181d;--veil:rgba(21,24,29,.84);--surface:#1d2128;--surface2:#252a32;--line:#363c46;--ink:#e7e9ec;--muted:#a7adb7;--faint:#7d848f;--link:#8ab8e6;--accent:ACCENT_DARK;--chip:#2e343d;CAT_DARK}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#15181d;--veil:rgba(21,24,29,.84);--surface:#1d2128;--surface2:#252a32;--line:#363c46;--ink:#e7e9ec;--muted:#a7adb7;--faint:#7d848f;--link:#8ab8e6;--accent:ACCENT_DARK;--chip:#2e343d;CAT_DARK}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#15181d;--veil:rgba(21,24,29,.84);--surface:#1d2128;--surface2:#252a32;--line:#363c46;--ink:#e7e9ec;--muted:#a7adb7;--faint:#7d848f;--link:#8ab8e6;--accent:ACCENT_DARK;--chip:#2e343d;--ring:rgba(255,255,255,.14);--shadow:rgba(0,0,0,.3);CAT_DARK}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#15181d;--veil:rgba(21,24,29,.84);--surface:#1d2128;--surface2:#252a32;--line:#363c46;--ink:#e7e9ec;--muted:#a7adb7;--faint:#7d848f;--link:#8ab8e6;--accent:ACCENT_DARK;--chip:#2e343d;--ring:rgba(255,255,255,.14);--shadow:rgba(0,0,0,.3);CAT_DARK}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font-sans)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 var(--font-sans)}
 code,kbd,samp,pre{font-family:var(--font-mono)}:not(pre)>code{font-size:.875em}
 h1,h2,h3,h4,strong,b,th{font-weight:600}h1,h2{letter-spacing:-.01em}
 /* Satellite view of Kauai under a veil of the page color. The veil strength keeps every text color at 4.5:1 or better
@@ -196,23 +196,24 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 a{color:var(--link)}button{font:inherit;cursor:pointer}
 main{max-width:1180px;margin:0 auto;padding:var(--s5) var(--s4) 64px}
 h1{font-size:var(--fs-h1);line-height:1.1;margin:0 0 var(--s2)}
-h2{font-size:var(--fs-h2);margin:var(--s6) 0 var(--s3);padding-bottom:var(--s1);border-bottom:1px solid var(--line)}
+h2{font-size:var(--fs-h2);line-height:1.2;margin:var(--s6) 0 var(--s3)}
 h3{font-size:var(--fs-h3);line-height:1.2;margin:0 0 var(--s1)}
 p{margin:0 0 var(--s3)}.sub{color:var(--muted);max-width:760px}.small{font-size:var(--fs-sm);color:var(--muted)}
 .top{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s4)}
-.controls{display:flex;gap:var(--s4);align-items:flex-start;flex-wrap:wrap}.ctl{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1)}
+.controls{display:flex;gap:var(--s4);align-items:flex-start;flex-wrap:wrap}.ctl{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s1);max-width:100%}
 .ctlhead{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
 .bulk{border:0;background:transparent;color:var(--link);text-decoration:underline;text-underline-offset:2px;font-size:var(--fs-sm);padding:6px var(--s2);min-height:32px}
 .ctl>.seglabel,.ctlhead{min-height:32px;display:flex;align-items:center}
 .seglabel{font-size:var(--fs-caption);letter-spacing:.027em;font-weight:500;color:var(--muted);padding-left:2px}
-.seg{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
-.seg button{border:0;background:transparent;color:var(--muted);height:calc(var(--control-h) - 2px);padding:0 14px;font-size:var(--fs-md);min-width:44px}.seg button+button{border-left:1px solid var(--line)}
-.seg button.active{background:var(--accent);color:#fff;font-weight:600}.seg button.active::before{content:"\2713\00a0"}
+.seg{display:inline-flex;align-items:stretch;max-width:100%;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--surface)}
+.seg button{display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);border:0;background:transparent;color:var(--muted);min-height:calc(var(--control-h) - 2px);padding:var(--s1) var(--s3);font-size:var(--fs-md);flex:0 1 auto;min-width:min-content}.seg button+button{border-left:1px solid var(--line)}
+.seg button::before{content:"";display:inline-block;width:.8em;text-align:left}.seg button.active{background:var(--accent);color:#fff;font-weight:600}.seg button.active::before{content:"\2713"}
+.seg .lbl{display:inline-flex;flex-direction:column}.seg .lbl::after{content:attr(data-t);font-weight:600;height:0;overflow:hidden;visibility:hidden}
 :root[data-theme="dark"] .seg button.active{color:#15181d}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg button.active{color:#15181d}}
 .cats{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .cats button::before{content:"";display:inline-block;width:1em;text-align:center;margin-right:-2px}
 .cats .lbl{display:inline-flex;flex-direction:column}.cats .lbl::after{content:attr(data-t);font-weight:600;height:0;overflow:hidden;visibility:hidden}
-.cats button{display:inline-flex;align-items:center;gap:6px;height:var(--pill);border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:0 var(--s3);font-size:var(--fs-md)}
+.cats button{display:inline-flex;align-items:center;gap:6px;min-height:var(--pill);border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:var(--s1) var(--s3);font-size:var(--fs-md)}
 .cats button[aria-pressed="true"]{color:var(--ink);font-weight:600;border-color:var(--ink)}.cats button[aria-pressed="true"]::before{content:"\2713"}
 .cats button[aria-pressed="false"] .dot{background:transparent;border-color:var(--faint)}
 .dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;background:var(--cat);border:2px solid var(--cat);flex:none}.dot.closed{background:transparent}
@@ -220,8 +221,8 @@ p{margin:0 0 var(--s3)}.sub{color:var(--muted);max-width:760px}.small{font-size:
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s4);margin:var(--s3) 0 0}
 .legend span{display:inline-flex;align-items:center;gap:6px}.legend .dot{--cat:var(--muted)}
 .explore{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:var(--s4);margin-top:var(--s4)}
-#map{height:72vh;min-height:440px;border:1px solid var(--line);border-radius:14px;background:var(--surface2);z-index:0}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:var(--s4) var(--s5);max-height:72vh;overflow:auto}
+#map{height:72vh;min-height:440px;border:1px solid transparent;box-shadow:0 0 0 1px var(--ring),0 1px 4px var(--shadow);outline:1px solid transparent;border-radius:14px;background:var(--surface2);z-index:0}
+.panel{background:var(--surface);border:1px solid transparent;box-shadow:0 0 0 1px var(--ring),0 1px 4px var(--shadow);outline:1px solid transparent;border-radius:14px;padding:var(--s4) var(--s5);max-height:72vh;overflow:auto}
 .panel .where{color:var(--muted);margin:0 0 var(--s3)}
 .chips{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s2);margin:0 0 var(--s3)}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border-radius:999px;padding:2px 10px;font-size:var(--fs-sm);color:var(--ink)}
@@ -232,7 +233,7 @@ p{margin:0 0 var(--s3)}.sub{color:var(--muted);max-width:760px}.small{font-size:
 .story p{font-size:var(--fs-body);line-height:1.6}
 .pager{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-top:var(--s4);padding-top:var(--s3);border-top:1px solid var(--line)}
 .panel .pager{margin:0 0 var(--s4);padding:0 0 var(--s3);border-top:0;border-bottom:1px solid var(--line)}
-.pager button{height:var(--pill);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:0 var(--s4);font-size:var(--fs-md)}
+.pager button{min-height:var(--pill);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:0 var(--s4);font-size:var(--fs-md)}
 .pager button:disabled{opacity:.4;cursor:default}
 .pin{fill:var(--cat);fill-opacity:1;stroke:#fff;stroke-width:2.5;cursor:pointer}
 .pin.closed{fill:var(--surface);stroke:var(--cat);stroke-width:3.5}
@@ -257,8 +258,9 @@ p{margin:0 0 var(--s3)}.sub{color:var(--muted);max-width:760px}.small{font-size:
 #v-meta{margin-right:var(--s6)}#v-meta dd:first-of-type{font-weight:600;font-size:var(--fs-h3)}
 .vcap{margin:var(--s2) 0 0}
 @media (prefers-reduced-motion:reduce){.face{transition:none}}
-.leaflet-container{font:inherit}.mapview{box-shadow:0 1px 4px rgba(0,0,0,.3)}.mapview button{padding:0 12px}.leaflet-tooltip{font-size:var(--fs-sm)}
-.tablewrap{width:fit-content;max-width:100%;overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.leaflet-container{font:inherit}.mapview{box-shadow:0 1px 4px rgba(0,0,0,.3)}.mapview button{padding:var(--s1) var(--s3)}.leaflet-tooltip{font-size:var(--fs-sm)}
+.leaflet-touch .leaflet-bar a{width:32px;height:32px;line-height:32px;font-size:var(--fs-h3)}
+.tablewrap{width:fit-content;max-width:100%;overflow-x:auto;background:var(--surface);border:1px solid transparent;box-shadow:0 0 0 1px var(--ring),0 1px 4px var(--shadow);outline:1px solid transparent;border-radius:14px}
 table{border-collapse:collapse;width:auto;font-size:var(--fs-md)}caption{text-align:left;padding:var(--s3) var(--s4) 0;font-weight:600}
 th,td{padding:var(--s2) var(--s3);border-top:1px solid var(--line);text-align:left;white-space:nowrap}
 thead th{border-top:0;background:var(--surface2);font-weight:600;color:var(--muted)}
@@ -269,7 +271,7 @@ th.num,td.num{text-align:right}td.lead{font-weight:600}
 .count{font-size:var(--fs-sm);font-weight:600;color:var(--muted);margin-left:var(--s2)}
 footer{margin-top:var(--s6);padding-top:var(--s4);border-top:1px solid var(--line);font-size:var(--fs-sm);color:var(--muted)}
 @media (max-width:899px){.explore{grid-template-columns:1fr}#map{height:58vh;min-height:320px}.panel{max-height:none}}
-@media (max-width:600px){:root{--pill:44px;--control-h:46px}.bulk{min-height:44px}.info{width:44px;height:44px}}
+@media (max-width:600px){:root{--pill:44px;--control-h:46px}.bulk{min-height:44px}.info{width:44px;height:44px}.seg button{padding-inline:var(--s2)}.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px}}
 @media (max-width:640px){main{padding:var(--s4) var(--s4) 48px}h1{font-size:var(--fs-h2)}.controls{width:100%}.panel{padding:var(--s4)}}
 """
 
@@ -332,11 +334,13 @@ function syncTiles(){
 // The Map/Satellite switch is on the map, top right, so it stays next to the map on a phone.
 const ViewControl=L.Control.extend({options:{position:'topright'},onAdd(){
   const box=L.DomUtil.create('div','seg mapview');box.setAttribute('role','group');box.setAttribute('aria-label','Map view');
-  box.innerHTML='<button type="button" class="view" data-view="map">Map</button><button type="button" class="view" data-view="satellite">Satellite</button>';
+  box.innerHTML='<button type="button" class="view" data-view="map"><span class="lbl" data-t="Map">Map</span></button><button type="button" class="view" data-view="satellite"><span class="lbl" data-t="Satellite">Satellite</span></button>';
   L.DomEvent.disableClickPropagation(box);
   box.querySelectorAll('.view').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;try{localStorage.setItem(VIEW_KEY,view)}catch(e){}syncTiles();}));
   return box;}});
 new ViewControl().addTo(map);
+// The zoom buttons and the Map/Satellite switch come first in the tab order, before the pins under them.
+const topControls=L.DomUtil.create('div','leaflet-control-container');topControls.append(map._controlCorners.topleft,map._controlCorners.topright);map.getContainer().prepend(topControls);
 syncTiles();
 new MutationObserver(syncTiles).observe(root,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',syncTiles);
@@ -346,14 +350,19 @@ places.forEach(p=>{
   const m=L.circleMarker([p.lat,p.lng],{radius:R,className:'pin cat-'+p.category+(p.status==='closed'?' closed':''),bubblingMouseEvents:false});
   m.bindTooltip(p.name,{direction:'top',offset:[0,-R]});
   m.on('click',()=>select(p.id,'pin'));
+  // Enter or Space on a focused pin opens its memory, the same as a tap.
+  m.on('add',()=>{const el=m.getElement();if(!el||el.dataset.keys)return;el.dataset.keys='1';el.setAttribute('tabindex','0');el.setAttribute('role','button');el.setAttribute('aria-label',p.name);
+    el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(p.id,'pin');}});});
   markers[p.id]=m;
 });
+// Pins join the map north to south, so Tab moves down the island.
+const northFirst=places.slice().sort((a,b)=>b.lat-a.lat||a.lng-b.lng);
 // Filters: the status segment and the category toggles. Both filter the map pins and the table rows.
 let show='all';const catOn=new Set(places.map(p=>p.category)),townOn=new Set(places.map(p=>p.town));
 function visible(p){return (show==='all'||p.status===show)&&catOn.has(p.category)&&townOn.has(p.town)}
 function shown(){return places.filter(visible)}
 function applyFilters(){
-  places.forEach(p=>{const on=visible(p),m=markers[p.id];if(on&&!map.hasLayer(m))m.addTo(map);if(!on&&map.hasLayer(m))m.remove();});
+  northFirst.forEach(p=>{const on=visible(p),m=markers[p.id];if(on&&!map.hasLayer(m))m.addTo(map);if(!on&&map.hasLayer(m))m.remove();});
   document.querySelectorAll('#places tbody tr').forEach(tr=>{tr.hidden=!visible(byId[tr.dataset.id])});
   const c=document.querySelector('#places [data-count]');if(c)c.textContent=shown().length;
   document.querySelectorAll('.show').forEach(b=>b.classList.toggle('active',b.dataset.show===show));
@@ -446,15 +455,15 @@ def bulk_head(kind, label, noun):
 
 def controls(places):
     theme = ('<div class="ctl"><span class="seglabel" id="lbl-theme">Theme</span>'
-             '<div class="seg" role="group" aria-labelledby="lbl-theme"><button type="button" class="th" data-theme="light">Light</button>'
-             '<button type="button" class="th" data-theme="dark">Dark</button></div></div>')
+             '<div class="seg" role="group" aria-labelledby="lbl-theme"><button type="button" class="th" data-theme="light"><span class="lbl" data-t="Light">Light</span></button>'
+             '<button type="button" class="th" data-theme="dark"><span class="lbl" data-t="Dark">Dark</span></button></div></div>')
     if not places:
         return f'<div class="controls">{theme}</div>'
     show = ('<div class="ctl"><span class="seglabel" id="lbl-show">Show</span>'
             '<div class="seg" role="group" aria-labelledby="lbl-show">'
-            '<button type="button" class="show" data-show="all">All</button>'
-            '<button type="button" class="show" data-show="open">Still here</button>'
-            '<button type="button" class="show" data-show="closed">Closed</button></div></div>')
+            '<button type="button" class="show" data-show="all"><span class="lbl" data-t="All">All</span></button>'
+            '<button type="button" class="show" data-show="open"><span class="lbl" data-t="Still here">Still here</span></button>'
+            '<button type="button" class="show" data-show="closed"><span class="lbl" data-t="Closed">Closed</span></button></div></div>')
     used = [c for c in SITE["categories"] if any(p["category"] == c["id"] for p in places)]
     buttons = "".join(f'<button type="button" data-cat="{esc(c["id"])}" aria-pressed="true"><span class="dot cat-{esc(c["id"])}"></span><span class="lbl" data-t="{esc(c["label"])}">{esc(c["label"])}</span></button>' for c in used)
     cats = f'<div class="ctl">{bulk_head("cat", "Categories", "categories")}<div class="cats" role="group" aria-labelledby="lbl-cats">{buttons}</div></div>'
@@ -565,7 +574,7 @@ def attach_photos(places):
         if "lat" in ph and not PUBLIC:
             dist = meters(ph["lat"], ph["lng"], place["lat"], place["lng"])
             info.append(["Location", f'{ph["lat"]:.5f}, {ph["lng"]:.5f}'])
-            info.append(["Distance from pin", f"{dist:,.0f} m"])
+            info.append(["Distance from the pin", f"{dist:,.0f} m"])
             maps = f'https://www.google.com/maps/search/?api=1&query={ph["lat"]},{ph["lng"]}'
         viewer[pid] = {"full": full, "cap": f'{pid}, {ph.get("title") or taken_text(ph.get("taken")).rsplit(",", 1)[0]}', "info": info, "maps": maps}
     return viewer, loose
@@ -659,7 +668,7 @@ def place_list(places):
         rows.append([f'<a href="#{esc(p["id"])}" class="go" data-id="{esc(p["id"])}">{esc(p["name"])}</a>',
                      esc(p["town"]), esc(cat["label"]), esc(years_text(p)), esc(status_text(p))])
         attrs.append(f'data-id="{esc(p["id"])}"')
-    intro = '<p class="small">Years come from the memory, or from the photos when the memory gives none. Select a column header to sort by it, or a name to open its memory on the map.</p>'
+    intro = '<p class="small">Years come from the memory, or from the photos when the memory gives none. Select a name to open its memory on the map.</p>'
     return twisty("All places", intro + table(["Place", "Town", "Category", "Years", "Status"], rows, row_attrs=attrs, text_cols=(1, 2, 3, 4)),
                   count=len(places), id_="places")
 
